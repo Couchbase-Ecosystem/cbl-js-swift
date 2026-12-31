@@ -77,7 +77,9 @@ public class DatabaseManager {
             let config = self.buildDatabaseConfig(databaseConfig)
             let database = try Database(name: databaseName, config: config)
 
-            openDatabases[uniqueName] = database
+            databaseQueue.sync {
+                openDatabases[uniqueName] = database
+            }
 
             return uniqueName
         } catch {
@@ -116,7 +118,7 @@ public class DatabaseManager {
     }
     
     public func delete(_ databasePath:String, databaseName: String) throws {
-        if self.openDatabases.keys.contains(databaseName)
+        if self.getDatabase(databaseName) != nil
         {
             throw DatabaseError.unableToDeleteDatabase(message:"Database is open or defined in context, use db.delete function instead.", databaseName: databaseName)
         }
